@@ -2,12 +2,14 @@ import { prisma } from "./db";
 
 export async function seedDatabase() {
   const regions = [
-    { name: "Berlin City Center", lat: 52.52, lon: 13.405, currentScore: 65 },
-    { name: "Munich Downtown", lat: 48.1351, lon: 11.582, currentScore: 72 },
-    { name: "Hamburg Harbor", lat: 53.5511, lon: 9.9937, currentScore: 45 },
-    { name: "Frankfurt Financial District", lat: 50.1109, lon: 8.6821, currentScore: 58 },
-    { name: "Cologne Cathedral Area", lat: 50.9375, lon: 6.9603, currentScore: 38 },
-    { name: "Stuttgart Center", lat: 48.7758, lon: 9.1829, currentScore: 52 },
+    { name: "Connaught Place", lat: 28.6315, lon: 77.2167, currentScore: 75 },
+    { name: "Karol Bagh", lat: 28.6519, lon: 77.1904, currentScore: 82 },
+    { name: "Rohini Sector 18", lat: 28.7456, lon: 77.0682, currentScore: 65 },
+    { name: "Nehru Place", lat: 28.5494, lon: 77.2501, currentScore: 78 },
+    { name: "Dwarka Sector 21", lat: 28.5520, lon: 77.0580, currentScore: 58 },
+    { name: "Kashmere Gate", lat: 28.6672, lon: 77.2284, currentScore: 72 },
+    { name: "Saket", lat: 28.5244, lon: 77.2066, currentScore: 68 },
+    { name: "Lajpat Nagar", lat: 28.5677, lon: 77.2430, currentScore: 71 },
   ];
 
   for (const region of regions) {

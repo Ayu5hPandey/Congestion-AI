@@ -24,12 +24,12 @@ export default function Home() {
           </div>
           
           <h1 className="text-6xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-purple-600">
-            Your Proactive Congestion Prediction Assistant
+            Delhi Traffic Intelligence Platform
           </h1>
           
           <p className="text-xl text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto">
-            Harness the power of AI to predict traffic congestion up to 72 hours in advance. 
-            Make smarter routing decisions with real-time forecasts, weather integration, and intelligent recommendations.
+            Harness the power of AI to predict traffic congestion across Delhi up to 72 hours in advance. 
+            Navigate Delhi's busiest routes with real-time forecasts, weather insights, and intelligent route recommendations.
           </p>
           
           <div className="flex gap-4 justify-center">

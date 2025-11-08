@@ -31,6 +31,36 @@ export default function Navigation() {
               Dashboard
             </Link>
             <Link
+              href="/live-traffic"
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                isActive("/live-traffic")
+                  ? "bg-blue-500 text-white"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              }`}
+            >
+              Live Traffic
+            </Link>
+            <Link
+              href="/weather"
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                isActive("/weather")
+                  ? "bg-blue-500 text-white"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              }`}
+            >
+              Weather
+            </Link>
+            <Link
+              href="/analytics"
+              className={`px-4 py-2 rounded-lg font-medium transition-all ${
+                isActive("/analytics")
+                  ? "bg-blue-500 text-white"
+                  : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+              }`}
+            >
+              Analytics
+            </Link>
+            <Link
               href="/recommendations"
               className={`px-4 py-2 rounded-lg font-medium transition-all ${
                 isActive("/recommendations")
