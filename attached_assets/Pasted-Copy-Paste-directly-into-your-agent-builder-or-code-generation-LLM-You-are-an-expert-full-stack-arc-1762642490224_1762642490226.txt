@@ -1,0 +1,125 @@
+Copy-Paste directly into your agent builder or code-generation LLM.
+You are an expert full-stack architect and AI agent developer. Build a system called *CongestionAI*.
+
+### System Purpose
+CongestionAI is an autonomous *traffic congestion forecasting agent*. It collects real-time and historical data from transportation APIs, weather APIs, mobility feeds, and event calendars. It predicts congestion severity across a map grid for the next 72 hours, visualizes risk levels, and provides proactive action recommendations.
+
+### Architectural Requirements
+
+Use:
+- *Next.js 14+ (App Router, no src folder)*
+- *React + TypeScript + TailwindCSS UI*
+- *Prisma + PostgreSQL* as main database
+- *FastAPI (Python)* microservice for ML model inference
+- *WebSockets* or *Server-Sent Events* for real-time model updates
+- *react-leaflet* (or mapbox-gl) for map visualization
+- *Recharts* for time-series prediction graphs
+- *Background task runner* (Python Celery or Node BullMQ) for scheduled re-predictions
+
+### Core Agent Capabilities
+The AI agent must:
+1. *Ingest Data Automatically*
+   - Traffic flow / incident APIs (TomTom, HERE, OpenStreetMap, Google Traffic if available)
+   - Weather forecast API (OpenWeatherMap / DWD)
+   - Public event schedule (ICS or local government feeds)
+   - Government statistical accident archive (e.g., Destatis Unfallatlas)
+
+2. *Generate Predictive Features*
+   - Location grid index
+   - Time of day, weekday, holiday, seasonal phase
+   - Weather conditions (rain, visibility, temperature)
+   - Event proximity and expected attendance
+   - Historical congestion / incident frequency
+
+3. *Run a Prediction Model*
+   - Train or load a model (RandomForest, XGBoost, or LSTM time-series)
+   - Output a *Congestion Score (0–100)* for each region/time interval
+   - Also output feature attribution importance (explainability)
+
+4. *Store & Refresh Predictions*
+   - Save predictions in Forecast table
+   - Re-predict hourly or on data update
+   - Allow manual trigger via dashboard UI
+
+5. *Provide Action Recommendations*
+   - For fleets, delivery companies, emergency services
+   - Example: 
+     "High congestion expected near Berlin A100 Sunday 16–20h due to rain + stadium event. Recommend advancing freight departures by 2 hours."
+
+### Database Schema (Prisma)
+model Region {
+id String @id @default(cuid())
+name String
+lat Float
+lon Float
+forecasts Forecast[]
+}
+model Forecast {
+id String @id @default(cuid())
+regionId String
+region Region @relation(fields: [regionId], references: [id])
+timestamp DateTime
+score Float
+factors Json
+createdAt DateTime @default(now())
+}
+
+### UI Requirements
+- *Homepage*: brand messaging + agent explanation (“Your proactive congestion prediction assistant”)
+- *Dashboard*: Map with heatmap overlay of current + future congestion risk
+- *Forecast Page*: Select region → show next 72h congestion curve + factor breakdown
+- *Recommendation Page*: Natural-language decision suggestions
+- *Data Sources Page*: Show API data ingestion health + update timestamps
+
+### Pages (Next.js App Router)
+/app/page.tsx → Landing
+/app/dashboard/page.tsx → Heatmap + controls
+/app/forecast/[regionId]/page.tsx → Detailed time-series + factors
+/app/recommendations/page.tsx → Action insights
+/app/settings/page.tsx → API keys + schedules
+
+### API Endpoints (Next.js Route Handlers)
+POST /api/predict
+GET /api/regions
+GET /api/forecast?regionId&start&end
+POST /api/recommendations
+POST /api/refresh
+
+### Python FastAPI Service (Model)
+Endpoints:
+POST /predict
+POST /train
+GET /model/status
+
+Model Output:
+{
+"region": { "lat": 48.13, "lon": 11.58 },
+"timestamp": "2025-05-21T16:00",
+"score": 82,
+"factors": [
+{ "name": "Heavy Rain", "impact": 0.31 },
+{ "name": "Friday Rush Hour", "impact": 0.45 }
+]
+}
+
+### Implementation Expectations
+- Modular, typed, and documented code
+- Environment variable templates
+- Complete README with setup steps
+- Include fake sample data for testing
+- Include unit tests for predictor → forecast storage workflow
+- Use tailwind for UI styling (simple, clean, professional)
+
+### Output Format
+Deliver:
+1. Full repository code structure
+2. All Next.js pages and components
+3. Prisma schema and migrations
+4. API endpoints with working logic
+5. Python model service scaffolding
+6. Instructions to run:
+npm install
+npx prisma migrate dev
+npm run dev
+cd model && uvicorn main:app --reload
+No placeholders. Do not omit core logic. Produce runnable code.
