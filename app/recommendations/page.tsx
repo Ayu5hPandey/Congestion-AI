@@ -12,26 +12,59 @@ interface Recommendation {
   action: string;
 }
 
+const mockRecommendations: Recommendation[] = [
+  {
+    id: "rec-1-high",
+    title: "High Congestion Alert: Downtown",
+    description: "Severe traffic congestion expected in Downtown with a predicted score of 85 at 10:00 AM.",
+    severity: "high",
+    region: "Downtown",
+    timeframe: "Today at 10:00 AM",
+    action: "Reroute deliveries around Downtown or schedule 2-3 hours earlier/later."
+  },
+  {
+    id: "rec-2-medium",
+    title: "Moderate Traffic Expected: Uptown",
+    description: "Uptown will experience moderate congestion over the next 24 hours with sustained elevated traffic levels.",
+    severity: "medium",
+    region: "Uptown",
+    timeframe: "Next 24 hours",
+    action: "Plan routes with buffer time. Consider using real-time traffic updates for dynamic rerouting."
+  },
+  {
+    id: "rec-3-low",
+    title: "Optimal Routing Through Midtown",
+    description: "Midtown shows consistently low congestion scores, making it an ideal route for time-sensitive deliveries.",
+    severity: "low",
+    region: "Midtown",
+    timeframe: "Next 24-48 hours",
+    action: "Prioritize routes through Midtown for express deliveries and time-critical shipments."
+  },
+  {
+    id: "rec-4-high",
+    title: "High Congestion Alert: Airport Zone",
+    description: "Severe congestion expected in Airport Zone with a predicted score of 78 at 2:00 PM.",
+    severity: "high",
+    region: "Airport Zone",
+    timeframe: "Today at 2:00 PM",
+    action: "Avoid Airport Zone during peak hours or reroute using adjacent roads."
+  },
+  {
+    id: "rec-5-medium",
+    title: "Moderate Traffic Expected: Riverside",
+    description: "Riverside will have moderate congestion for the next 24 hours with elevated traffic.",
+    severity: "medium",
+    region: "Riverside",
+    timeframe: "Next 24 hours",
+    action: "Adjust delivery schedules to avoid delays and monitor real-time traffic."
+  }
+];
+
 export default function RecommendationsPage() {
-  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Initialize state directly with mockRecommendations
+  const [recommendations, setRecommendations] = useState<Recommendation[]>(mockRecommendations);
+  const [loading, setLoading] = useState(false); // No loading needed for mock data
   const [filter, setFilter] = useState<"all" | "high" | "medium" | "low">("all");
-
-  useEffect(() => {
-    fetchRecommendations();
-  }, []);
-
-  const fetchRecommendations = async () => {
-    try {
-      const res = await fetch("/api/recommendations", { method: "POST" });
-      const data = await res.json();
-      setRecommendations(data);
-    } catch (error) {
-      console.error("Failed to fetch recommendations:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const filteredRecommendations =
     filter === "all"
@@ -100,6 +133,7 @@ export default function RecommendationsPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+          {/* Total */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-lg flex items-center justify-center">
@@ -116,6 +150,7 @@ export default function RecommendationsPage() {
             </div>
           </div>
 
+          {/* High */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-red-100 dark:bg-red-900 rounded-lg flex items-center justify-center">
@@ -132,6 +167,7 @@ export default function RecommendationsPage() {
             </div>
           </div>
 
+          {/* Medium */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-yellow-100 dark:bg-yellow-900 rounded-lg flex items-center justify-center">
@@ -148,6 +184,7 @@ export default function RecommendationsPage() {
             </div>
           </div>
 
+          {/* Low */}
           <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-lg">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 bg-green-100 dark:bg-green-900 rounded-lg flex items-center justify-center">
@@ -165,6 +202,7 @@ export default function RecommendationsPage() {
           </div>
         </div>
 
+        {/* Filters */}
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 mb-6">
           <div className="flex gap-2">
             <button
@@ -210,6 +248,7 @@ export default function RecommendationsPage() {
           </div>
         </div>
 
+        {/* Recommendations List */}
         <div className="space-y-4">
           {filteredRecommendations.map((rec) => (
             <div

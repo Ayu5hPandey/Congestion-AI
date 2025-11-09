@@ -1,91 +1,90 @@
-"use client";
+'use client';
 
-import { MapContainer, TileLayer, CircleMarker, Popup, useMap } from "react-leaflet";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import L from "leaflet";
 import { useEffect } from "react";
 import "leaflet/dist/leaflet.css";
 
-interface Region {
+// Fix Leaflet icon in Next.js
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png",
+  iconUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png",
+  shadowUrl:
+    "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+});
+
+interface TrafficAlert {
   id: string;
-  name: string;
   lat: number;
-  lon: number;
-  currentScore?: number;
+  lng: number;
+  severity: 'low' | 'medium' | 'high';
+  route: string;
 }
 
-interface MapComponentProps {
-  regions: Region[];
+interface TrafficMapProps {
+  alerts?: TrafficAlert[]; // make optional
 }
 
-function MapUpdater({ regions }: { regions: Region[] }) {
+function MapUpdater({ alerts }: { alerts: TrafficAlert[] }) {
   const map = useMap();
-  
   useEffect(() => {
-    if (regions.length > 0) {
-      const bounds = regions.map(r => [r.lat, r.lon] as [number, number]);
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [50, 50] });
-      }
+    if (alerts.length > 0) {
+      const bounds = alerts.map(a => [a.lat, a.lng] as [number, number]);
+      map.fitBounds(bounds, { padding: [50, 50] });
     }
-  }, [regions, map]);
-
+  }, [alerts, map]);
   return null;
 }
 
-export default function MapComponent({ regions }: MapComponentProps) {
-  const getColor = (score: number) => {
-    if (score > 70) return "#EF4444";
-    if (score > 40) return "#F59E0B";
-    return "#10B981";
-  };
-
-  const getRadius = (score: number) => {
-    return 10 + (score / 100) * 20;
+export default function TrafficMapComponent({ alerts = [] }: TrafficMapProps) { // default empty array
+  const getMarkerColor = (severity: string) => {
+    switch (severity) {
+      case 'high': return 'red';
+      case 'medium': return 'orange';
+      case 'low': return 'green';
+      default: return 'blue';
+    }
   };
 
   return (
     <MapContainer
-      center={[51.1657, 10.4515]}
-      zoom={6}
-      style={{ height: "100%", width: "100%" }}
-      className="z-0"
+      center={[28.6139, 77.209]} // default Delhi
+      zoom={12}
+      style={{ width: '100%', height: '600px' }}
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
-      <MapUpdater regions={regions} />
-      {regions.map((region) => {
-        const score = region.currentScore || 0;
-        return (
-          <CircleMarker
-            key={region.id}
-            center={[region.lat, region.lon]}
-            radius={getRadius(score)}
-            fillColor={getColor(score)}
-            color={getColor(score)}
-            fillOpacity={0.6}
-            opacity={0.8}
-          >
-            <Popup>
-              <div className="p-2">
-                <h3 className="font-bold text-lg mb-1">{region.name}</h3>
-                <p className="text-sm mb-1">
-                  Congestion Score: <span className="font-semibold">{score}</span>
-                </p>
-                <p className="text-xs text-gray-600">
-                  Lat: {region.lat.toFixed(4)}, Lon: {region.lon.toFixed(4)}
-                </p>
-                <a
-                  href={`/forecast/${region.id}`}
-                  className="inline-block mt-2 px-3 py-1 bg-blue-500 text-white text-sm rounded hover:bg-blue-600"
-                >
-                  View Forecast
-                </a>
-              </div>
-            </Popup>
-          </CircleMarker>
-        );
-      })}
+      <MapUpdater alerts={alerts} />
+      {alerts.map(alert => (
+        <Marker
+          key={alert.id}
+          position={[alert.lat, alert.lng]}
+          icon={new L.Icon({
+            iconUrl:
+              alert.severity === 'high'
+                ? "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-red.png"
+                : alert.severity === 'medium'
+                ? "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-orange.png"
+                : "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-green.png",
+            shadowUrl:
+              "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png",
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34],
+            shadowSize: [41, 41],
+          })}
+        >
+          <Popup>
+            <strong>Route:</strong> {alert.route} <br />
+            <strong>Severity:</strong> {alert.severity}
+          </Popup>
+        </Marker>
+      ))}
     </MapContainer>
   );
 }

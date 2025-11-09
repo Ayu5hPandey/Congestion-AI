@@ -23,9 +23,12 @@ export default function SettingsPage() {
     try {
       const res = await fetch("/api/data-sources");
       const data = await res.json();
-      setDataSources(data);
+  
+      // Ensure dataSources is always an array
+      setDataSources(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("Failed to fetch data sources:", error);
+      setDataSources([]);
     } finally {
       setLoading(false);
     }

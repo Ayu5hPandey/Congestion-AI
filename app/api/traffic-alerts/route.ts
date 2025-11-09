@@ -27,12 +27,16 @@ export async function GET() {
     ];
 
     const numIncidents = Math.floor(Math.random() * 8) + 3;
-    
+
     const incidents = Array.from({ length: numIncidents }, (_, i) => {
       const now = new Date();
       const minutesAgo = Math.floor(Math.random() * 120);
       const time = new Date(now.getTime() - minutesAgo * 60000);
-      
+
+      // Generate random coordinates around Delhi
+      const lat = 28.6139 + (Math.random() - 0.5) * 0.1;
+      const lng = 77.209 + (Math.random() - 0.5) * 0.1;
+
       return {
         id: `INC-${Date.now()}-${i}`,
         type: types[Math.floor(Math.random() * types.length)],
@@ -40,6 +44,8 @@ export async function GET() {
         severity: severities[Math.floor(Math.random() * severities.length)],
         description: descriptions[Math.floor(Math.random() * descriptions.length)],
         time: `${minutesAgo} min ago`,
+        lat,
+        lng,
       };
     });
 

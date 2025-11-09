@@ -51,8 +51,10 @@ export default function WeatherPage() {
     if (cond.includes('cloud')) return <Cloud className="w-8 h-8 text-gray-500" />;
     return <Sun className="w-8 h-8 text-yellow-500" />;
   };
+  const selectedWeather = Array.isArray(weatherData)
+  ? weatherData.find(w => w.region === selectedRegion)
+  : null;
 
-  const selectedWeather = weatherData.find(w => w.region === selectedRegion);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">

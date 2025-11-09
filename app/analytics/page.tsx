@@ -13,7 +13,12 @@ interface AnalyticsData {
 }
 
 export default function AnalyticsPage() {
-  const [data, setData] = useState<AnalyticsData | null>(null);
+  const [data, setData] = useState<AnalyticsData>({
+    hourlyTrends: [],
+    dailyPatterns: [],
+    regionComparison: [],
+    topRegions: [],
+  });
   const [loading, setLoading] = useState(true);
   const [timeRange, setTimeRange] = useState<'24h' | '7d' | '30d'>('7d');
 
@@ -25,9 +30,22 @@ export default function AnalyticsPage() {
     try {
       const response = await fetch(`/api/analytics?range=${timeRange}`);
       const analyticsData = await response.json();
-      setData(analyticsData);
+      // Ensure all keys exist even if API is missing some
+      setData({
+        hourlyTrends: analyticsData.hourlyTrends || [],
+        dailyPatterns: analyticsData.dailyPatterns || [],
+        regionComparison: analyticsData.regionComparison || [],
+        topRegions: analyticsData.topRegions || [],
+      });
     } catch (error) {
       console.error('Failed to fetch analytics:', error);
+      // fallback empty arrays
+      setData({
+        hourlyTrends: [],
+        dailyPatterns: [],
+        regionComparison: [],
+        topRegions: [],
+      });
     } finally {
       setLoading(false);
     }
@@ -36,14 +54,14 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-purple-50">
       <Navigation />
-      
+
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">Traffic Analytics</h1>
             <p className="text-gray-600">Historical trends and performance insights</p>
           </div>
-          
+
           <div className="flex gap-2">
             {(['24h', '7d', '30d'] as const).map((range) => (
               <button
@@ -65,7 +83,7 @@ export default function AnalyticsPage() {
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600"></div>
           </div>
-        ) : data ? (
+        ) : (
           <div className="space-y-6">
             {/* Key Metrics */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -196,7 +214,7 @@ export default function AnalyticsPage() {
               </div>
             </div>
           </div>
-        ) : null}
+        )}
       </div>
     </div>
   );
